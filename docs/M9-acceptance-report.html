@@ -1,0 +1,358 @@
+<title>M9 Go-Live Readiness</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..600&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+  :root{
+    --ink:#161a18; --ink-soft:#4b534f; --paper:#eef0ec; --surface:#f7f8f5; --surface-raised:#ffffff;
+    --line:#cfd4ce; --line-soft:#dfe3dc;
+    --brand:#2f5d62; --brand-ink:#dff1ef; --brand-soft:#e4edec;
+    --pass:#2f6b3f; --pass-bg:#e4efe1; --pass-line:#b8d2ae;
+    --blocked:#8f2a1f; --blocked-bg:#f4e3df; --blocked-line:#e0b4a9;
+    --gap:#8a5a12; --gap-bg:#f3ead6; --gap-line:#dfc694;
+    --mono-rule: rgba(22,26,24,0.12);
+  }
+  :root:not([data-theme="light"]){
+    @media (prefers-color-scheme: dark){
+      --ink:#e9ece8; --ink-soft:#aab3ac; --paper:#14171a; --surface:#1a1e1f; --surface-raised:#1f2425;
+      --line:#343b38; --line-soft:#2a302d;
+      --brand:#79c2bb; --brand-ink:#10201e; --brand-soft:#1c2b29;
+      --pass:#8fd19c; --pass-bg:#1c2a1f; --pass-line:#345a3b;
+      --blocked:#e39a8d; --blocked-bg:#2e1b17; --blocked-line:#5c322a;
+      --gap:#e3bb6f; --gap-bg:#2c2415; --gap-line:#5c4a23;
+      --mono-rule: rgba(233,236,232,0.14);
+    }
+  }
+  :root[data-theme="dark"]{
+    --ink:#e9ece8; --ink-soft:#aab3ac; --paper:#14171a; --surface:#1a1e1f; --surface-raised:#1f2425;
+    --line:#343b38; --line-soft:#2a302d;
+    --brand:#79c2bb; --brand-ink:#10201e; --brand-soft:#1c2b29;
+    --pass:#8fd19c; --pass-bg:#1c2a1f; --pass-line:#345a3b;
+    --blocked:#e39a8d; --blocked-bg:#2e1b17; --blocked-line:#5c322a;
+    --gap:#e3bb6f; --gap-bg:#2c2415; --gap-line:#5c4a23;
+    --mono-rule: rgba(233,236,232,0.14);
+  }
+
+  *{box-sizing:border-box;}
+  body{
+    background:var(--paper); color:var(--ink);
+    font-family:"IBM Plex Sans", system-ui, sans-serif;
+    font-size:15.5px; line-height:1.6;
+  }
+  .sheet{ max-width:800px; margin:0 auto; padding:56px 28px 96px; }
+  h1,h2,h3{ text-wrap:balance; font-family:"Fraunces", Georgia, serif; font-weight:560; letter-spacing:-0.01em; }
+  .mono{ font-family:"IBM Plex Mono", ui-monospace, monospace; }
+  .eyebrow{
+    font-family:"IBM Plex Mono", monospace; font-size:11.5px; letter-spacing:0.14em; text-transform:uppercase;
+    color:var(--ink-soft);
+  }
+
+  /* ---------- masthead ---------- */
+  .masthead{ display:flex; justify-content:space-between; align-items:flex-end; gap:24px;
+    border-bottom:2px solid var(--ink); padding-bottom:18px; margin-bottom:6px; }
+  .masthead .slate{ font-size:12px; }
+  .masthead h1{ font-size:30px; margin:6px 0 2px; line-height:1.15; }
+  .masthead .sub{ color:var(--ink-soft); font-size:14px; }
+  .masthead .meta{ text-align:right; font-family:"IBM Plex Mono",monospace; font-size:12px; color:var(--ink-soft); line-height:1.7; }
+  .meta b{ color:var(--ink); font-weight:500; }
+
+  /* ---------- verdict ---------- */
+  .verdict{ margin:28px 0 40px; border:1px solid var(--line); background:var(--surface-raised);
+    border-left:5px solid var(--gap); padding:20px 22px; display:flex; gap:20px; align-items:flex-start; }
+  .verdict .tally{ width:11px; height:11px; border-radius:50%; background:var(--gap); margin-top:7px; flex:none;
+    box-shadow:0 0 0 3px var(--gap-bg); }
+  .verdict h2{ font-size:19px; margin:0 0 6px; }
+  .verdict p{ margin:0; color:var(--ink-soft); font-size:14.5px; }
+  .verdict .counts{ display:flex; gap:18px; margin-top:12px; font-family:"IBM Plex Mono",monospace; font-size:12px; }
+  .verdict .counts span b{ display:block; font-size:16px; font-family:"Fraunces",serif; font-weight:600; color:var(--ink); }
+
+  /* ---------- section rhythm ---------- */
+  section{ margin-top:52px; }
+  section > .eyebrow{ display:block; margin-bottom:4px; }
+  section > h2{ font-size:23px; margin:0 0 4px; }
+  section > .dek{ color:var(--ink-soft); font-size:14px; max-width:60ch; margin:0 0 22px; }
+
+  /* ---------- milestone timeline ---------- */
+  .timeline{ display:flex; border:1px solid var(--line); background:var(--surface-raised); overflow-x:auto; }
+  .ms{ flex:1 0 auto; min-width:84px; padding:14px 10px; border-right:1px solid var(--line-soft); position:relative; }
+  .ms:last-child{ border-right:none; }
+  .ms .n{ font-family:"IBM Plex Mono",monospace; font-size:11px; color:var(--ink-soft); }
+  .ms .label{ font-size:12.5px; margin-top:4px; line-height:1.3; }
+  .ms.built::before{ content:""; position:absolute; top:0; left:0; right:0; height:3px; background:var(--pass); }
+  .ms.gap::before{ content:""; position:absolute; top:0; left:0; right:0; height:3px; background:var(--blocked); }
+  .ms.gap{ background:var(--blocked-bg); }
+  .ms.gap .label{ color:var(--blocked); font-weight:500; }
+
+  /* ---------- journeys ---------- */
+  .journey{ border:1px solid var(--line); background:var(--surface-raised); margin-bottom:14px; }
+  .journey summary{ list-style:none; cursor:pointer; padding:16px 20px; display:flex; align-items:center; gap:16px; }
+  .journey summary::-webkit-details-marker{ display:none; }
+  .journey .num{ font-family:"Fraunces",serif; font-size:20px; color:var(--ink-soft); width:28px; flex:none; }
+  .journey .jt{ flex:1; font-size:15px; }
+  .journey .jt .name{ font-weight:500; }
+  .journey .jt .steps{ color:var(--ink-soft); font-size:12.5px; margin-top:2px; }
+  .chip{ font-family:"IBM Plex Mono",monospace; font-size:11px; letter-spacing:0.04em; text-transform:uppercase;
+    padding:4px 9px; border-radius:3px; white-space:nowrap; flex:none; }
+  .chip.pass{ background:var(--pass-bg); color:var(--pass); border:1px solid var(--pass-line); }
+  .chip.blocked{ background:var(--blocked-bg); color:var(--blocked); border:1px solid var(--blocked-line); }
+  .journey .body{ padding:0 20px 18px 64px; font-size:13.8px; color:var(--ink-soft); border-top:1px solid var(--line-soft); }
+  .journey .body p{ margin:12px 0; }
+  .journey .body .evidence{ background:var(--surface); border:1px solid var(--line-soft); padding:10px 12px;
+    font-family:"IBM Plex Mono",monospace; font-size:12px; color:var(--ink); margin:10px 0; }
+  .journey .body .evidence div{ padding:2px 0; }
+  .journey .body .caveat{ color:var(--gap); }
+  .journey[open] summary{ border-bottom:1px solid var(--line-soft); }
+
+  /* ---------- finding spotlight ---------- */
+  .finding{ border:1px solid var(--blocked-line); background:var(--blocked-bg); border-left:5px solid var(--blocked);
+    padding:22px 24px; }
+  .finding h3{ font-size:17px; margin:0 0 10px; color:var(--blocked); }
+  .finding p{ margin:0 0 12px; font-size:14px; }
+  .finding .row{ display:grid; grid-template-columns:1fr 1fr; gap:14px; margin:16px 0; }
+  .finding .box{ background:var(--surface-raised); border:1px solid var(--line-soft); padding:12px 14px; }
+  .finding .box .lbl{ font-family:"IBM Plex Mono",monospace; font-size:10.5px; letter-spacing:0.1em; text-transform:uppercase;
+    color:var(--ink-soft); margin-bottom:6px; }
+  .finding .box dl{ margin:0; font-family:"IBM Plex Mono",monospace; font-size:12px; }
+  .finding .box dt{ color:var(--ink-soft); display:inline; }
+  .finding .box dd{ display:inline; margin:0 0 0 4px; }
+  .finding .box .ph{ color:var(--blocked); }
+  .finding .box .ok{ color:var(--pass); }
+  .finding .fix{ border-left:3px solid var(--pass); padding-left:14px; margin-top:16px; }
+  .finding .fix .lbl{ font-family:"IBM Plex Mono",monospace; font-size:10.5px; letter-spacing:0.1em; text-transform:uppercase; color:var(--pass); }
+
+  /* ---------- checklist table ---------- */
+  table.checklist{ width:100%; border-collapse:collapse; font-size:13.8px; }
+  table.checklist th{ text-align:left; font-family:"IBM Plex Mono",monospace; font-size:11px; letter-spacing:0.08em;
+    text-transform:uppercase; color:var(--ink-soft); padding:0 10px 8px; border-bottom:1px solid var(--line); }
+  table.checklist td{ padding:12px 10px; border-bottom:1px solid var(--line-soft); vertical-align:top; }
+  table.checklist tr:last-child td{ border-bottom:none; }
+  table.checklist td.item{ font-weight:500; }
+  table.checklist td.note{ color:var(--ink-soft); }
+
+  /* ---------- training cards ---------- */
+  .cards{ display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+  @media (max-width:620px){ .cards{ grid-template-columns:1fr; } }
+  .card{ background:var(--surface-raised); border:1px solid var(--line); padding:20px 22px; }
+  .card .role{ font-family:"IBM Plex Mono",monospace; font-size:11px; letter-spacing:0.1em; text-transform:uppercase;
+    color:var(--brand); margin-bottom:4px; }
+  .card h3{ font-size:18px; margin:0 0 14px; }
+  .card ol{ margin:0; padding-left:0; list-style:none; counter-reset:step; }
+  .card ol li{ counter-increment:step; padding:9px 0; border-top:1px solid var(--line-soft); font-size:13.5px; display:flex; gap:10px; }
+  .card ol li:first-child{ border-top:none; }
+  .card ol li::before{ content:counter(step); font-family:"IBM Plex Mono",monospace; font-size:11px; color:var(--ink-soft);
+    flex:none; width:16px; padding-top:1px; }
+
+  footer{ margin-top:60px; border-top:2px solid var(--ink); padding-top:20px; display:flex; justify-content:space-between;
+    font-family:"IBM Plex Mono",monospace; font-size:11.5px; color:var(--ink-soft); }
+</style>
+
+<div class="sheet">
+
+  <div class="masthead">
+    <div>
+      <div class="slate eyebrow">UndrCtrl Studios &middot; Internal</div>
+      <h1>M9 — Acceptance &amp; Go-Live Readiness</h1>
+      <div class="sub">Journeys tested, one data-safety gap fixed, what remains before cut-over</div>
+    </div>
+    <div class="meta">
+      Prepared&nbsp;<b>19 Nov 2026</b><br>
+      Scope&nbsp;<b>PRD &sect;23</b><br>
+      Status&nbsp;<b>Draft for founder sign-off</b>
+    </div>
+  </div>
+
+  <div class="verdict">
+    <div class="tally"></div>
+    <div>
+      <h2>Not ready for go-live — one build gap, otherwise sound</h2>
+      <p>Six of the seven PRD acceptance journeys pass end-to-end against the live database. Journey 4 (shoot-day timer) cannot be tested because its module was never built. One live data-safety gap was found and fixed during this review — see below.</p>
+      <div class="counts">
+        <span><b>6 / 7</b>journeys pass</span>
+        <span><b>1</b>build gap found</span>
+        <span><b>1</b>live defect fixed</span>
+        <span><b>0</b>residual test data</span>
+      </div>
+    </div>
+  </div>
+
+  <section>
+    <span class="eyebrow">Build sequence</span>
+    <h2>What actually shipped, M0 &rarr; M9</h2>
+    <p class="dek">Every milestone the PRD calls for except one. The gap below is why Journey 4 can't pass and why Journey 5's overtime line is structurally always zero.</p>
+    <div class="timeline">
+      <div class="ms built"><div class="n">M0</div><div class="label">Foundation</div></div>
+      <div class="ms built"><div class="n">M1</div><div class="label">Settings &amp; roles</div></div>
+      <div class="ms built"><div class="n">M2</div><div class="label">Booking core</div></div>
+      <div class="ms built"><div class="n">M3</div><div class="label">Leads</div></div>
+      <div class="ms gap"><div class="n">M4</div><div class="label">Timer — not built</div></div>
+      <div class="ms built"><div class="n">M4&rarr;6</div><div class="label">Clients, Invoices</div></div>
+      <div class="ms built"><div class="n">M5</div><div class="label">Payments, Accounts</div></div>
+      <div class="ms built"><div class="n">M6</div><div class="label">Contracts, Permits</div></div>
+      <div class="ms built"><div class="n">M7</div><div class="label">Assets, Maintenance</div></div>
+      <div class="ms built"><div class="n">M8</div><div class="label">Alerts, Backup</div></div>
+      <div class="ms built"><div class="n">M9</div><div class="label">This report</div></div>
+    </div>
+  </section>
+
+  <section>
+    <span class="eyebrow">PRD &sect;23 &middot; Seven journeys</span>
+    <h2>Acceptance journeys, tested live</h2>
+    <p class="dek">Each run as a database transaction against the real production schema, then rolled back on purpose — real rules, zero leftover rows. Expand any journey for the evidence.</p>
+
+    <details class="journey" open>
+      <summary><span class="num">1</span><div class="jt"><div class="name">Lead &rarr; Client &rarr; Enquiry &rarr; Tentative &rarr; Confirmed</div><div class="steps">lead capture through booking confirmation</div></div><span class="chip pass">Pass</span></summary>
+      <div class="body">
+        <p>Lead inserted, converted to a client, booked as an Enquiry through the same <span class="mono">create_booking</span> RPC the UI calls, then moved Tentative &rarr; Confirmed.</p>
+        <div class="evidence"><div>lead #2 &rarr; client &rarr; <b>BK-2026-0012</b></div><div>status: enquiry &rarr; tentative &rarr; confirmed</div></div>
+      </div>
+    </details>
+
+    <details class="journey">
+      <summary><span class="num">2</span><div class="jt"><div class="name">Two staff race for the same slot</div><div class="steps">double-booking and the 60-minute reset gap</div></div><span class="chip pass">Pass</span></summary>
+      <div class="body">
+        <p>An overlapping booking on the same set was refused by the GiST exclusion constraint; a booking starting 30 minutes after the first ended (inside the 60-minute reset gap) was refused for the same reason; a booking starting safely past the gap succeeded.</p>
+        <div class="evidence">
+          <div>A 04:00&ndash;06:00 &rarr; created</div>
+          <div>B 05:00&ndash;07:00 (overlap) &rarr; <span class="caveat">refused, exclusion_violation</span></div>
+          <div>C 06:30&ndash;08:30 (30 min gap) &rarr; <span class="caveat">refused, exclusion_violation</span></div>
+          <div>D 07:05&ndash;09:10 (past gap) &rarr; created</div>
+        </div>
+      </div>
+    </details>
+
+    <details class="journey">
+      <summary><span class="num">3</span><div class="jt"><div class="name">Confirmation &rarr; advance invoice &rarr; approval &rarr; receipt</div><div class="steps">proforma issue, payment, receipt voucher</div></div><span class="chip pass">Pass</span></summary>
+      <div class="body">
+        <p>Advance invoice drafted and approved by a founder account, advance payment recorded, receipt issued referencing it. The one sub-step this environment cannot verify is the client actually <em>receiving</em> an emailed copy — no email provider is configured (<span class="mono">settings.email.provider = null</span>), so that step is untestable rather than failing.</p>
+        <div class="evidence"><div>advance invoice &rarr; <b>PF/26-27/0001</b></div><div>receipt &rarr; <b>RV/26-27/0001</b></div></div>
+        <p class="caveat">Caveat: email delivery not verifiable — no provider configured.</p>
+      </div>
+    </details>
+
+    <details class="journey">
+      <summary><span class="num">4</span><div class="jt"><div class="name">Shoot day: timer, overtime, extras</div><div class="steps">Start Shoot &rarr; overtime &rarr; End Shoot</div></div><span class="chip blocked">Not buildable</span></summary>
+      <div class="body">
+        <p>The PRD's own M4 "Timer" milestone — a Live Shoot screen, the overtime rule, an extras prompt, in-app overtime alerts — was never built in this project's actual milestone sequence, which went straight from booking core to Leads to Clients/Invoices. There is no screen anywhere in the app that starts or ends a shoot. This is a scope gap, not a bug to fix in acceptance testing.</p>
+      </div>
+    </details>
+
+    <details class="journey">
+      <summary><span class="num">5</span><div class="jt"><div class="name">Final invoice, TDS payment, Payment Completed</div><div class="steps">overtime line, advance adjustment, settlement</div></div><span class="chip pass">Pass<span style="opacity:.0"> </span></span></summary>
+      <div class="body">
+        <p>Mechanically sound end to end: booking moved to Shoot Completed, final tax invoice issued with the advance netted off, a payment with TDS recorded, and the booking correctly flipped to Payment Completed once the invoice was settled.</p>
+        <div class="evidence"><div>final invoice &rarr; <b>UCS/26-27/0004</b> (advance adjusted)</div><div>payment w/ TDS recorded &rarr; booking status <b>payment_completed</b></div></div>
+        <p class="caveat">Caveat: the overtime line is structurally always &#8377;0 — there is no Journey-4 timer to capture an actual overtime duration against. The move to Shoot Completed also had to be set directly; no UI control calls this transition today.</p>
+      </div>
+    </details>
+
+    <details class="journey">
+      <summary><span class="num">6</span><div class="jt"><div class="name">Cancellation after an advance</div><div class="steps">reasoned cancellation, manual refund voucher</div></div><span class="chip pass">Pass</span></summary>
+      <div class="body">
+        <p>Cancelling with no typed reason was refused at the database level, matching the founder-decides-with-reason policy. Cancelling with a reason succeeded, and a refund voucher — drafted and issued manually, referencing the original advance document — completed the manual-entry-by-Accounts design correctly.</p>
+        <div class="evidence"><div>cancel, no reason &rarr; <span class="caveat">refused</span></div><div>cancel, reasoned &rarr; booking <b>cancelled</b></div><div>refund voucher &rarr; <b>RF/26-27/0001</b></div></div>
+      </div>
+    </details>
+
+    <details class="journey">
+      <summary><span class="num">7</span><div class="jt"><div class="name">Repair ticket &rarr; expense &rarr; P&amp;L</div><div class="steps">maintenance closure feeds Accounts</div></div><span class="chip pass">Pass</span></summary>
+      <div class="body">
+        <p>Closing a maintenance ticket auto-creates an expense row flagged <span class="mono">confirmed = false</span>. Read the Accounts P&amp;L code directly: it has no confirmed-only filter, so that expense appears in the month's total immediately, labelled "Unconfirmed" until someone in Accounts reviews it — by design (AC-02), not an oversight.</p>
+      </div>
+    </details>
+  </section>
+
+  <section>
+    <span class="eyebrow">Found during this review</span>
+    <h2>A live safety gate was silently disabled — now fixed</h2>
+    <p class="dek">Not a code defect in the app you use day to day — a direct database edit, outside the app, left a billing safety check disarmed.</p>
+    <div class="finding">
+      <h3>GST documents could be issued with placeholder studio details</h3>
+      <p><span class="mono">issue_document</span> is supposed to refuse to number any invoice or receipt while the studio's own PAN, IFSC, address, signatory or bank account are still placeholder text. It trusted one stored flag to know that — and the flag had drifted out of sync with the actual data.</p>
+      <div class="row">
+        <div class="box">
+          <div class="lbl">Live data found</div>
+          <dl>
+            <dt>legal_name</dt><dd class="ok">real</dd><br>
+            <dt>gstin</dt><dd class="ok">real</dd><br>
+            <dt>pan</dt><dd class="ph">"[STUDIO PAN]"</dd><br>
+            <dt>ifsc</dt><dd class="ph">"[IFSC]"</dd><br>
+            <dt>address</dt><dd class="ph">"[ADDRESS]"</dd><br>
+            <dt>signatory</dt><dd class="ph">"[NAME]"</dd><br>
+            <dt>bank_account</dt><dd class="ph">"[ACCOUNT NO.]"</dd><br>
+            <dt>placeholders flag</dt><dd class="ph">false ← wrong</dd>
+          </dl>
+        </div>
+        <div class="box">
+          <div class="lbl">Root cause</div>
+          <p style="font-size:13px;margin:0;">The Settings page computes this flag correctly from every field, and the original seed set it correctly too. The live row's <span class="mono">updated_by</span> was <span class="mono">null</span> — something wrote to it with direct SQL, bypassing the app entirely, and set the flag without the fields actually being filled in.</p>
+        </div>
+      </div>
+      <div class="fix">
+        <div class="lbl">Fix applied, with your go-ahead</div>
+        <p style="margin-top:8px;font-size:13.5px;">Migration <span class="mono">20261125000001</span>: <span class="mono">issue_document</span> now recomputes placeholder status from the live fields on every call, so it can't drift again regardless of how the row is edited — and the live flag was corrected back to <span class="mono">true</span>. Billing is blocked again until real values are entered in Settings.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <span class="eyebrow">Also surfaced</span>
+    <h2>Two smaller readiness gaps</h2>
+    <table class="checklist">
+      <tr><th>What</th><th>Detail</th></tr>
+      <tr><td class="item">No real staff accounts yet</td><td class="note">The only active account is a temporary Super Admin. The one Front Desk account on file ("Neha Kulkarni") is marked inactive. Training can't meaningfully start until real accounts exist.</td></tr>
+      <tr><td class="item">Leaked-password protection off</td><td class="note">Supabase Auth advisor flags this disabled project-wide. Related to the checklist's two-step-login requirement below — worth turning on before handing out real accounts.</td></tr>
+    </table>
+  </section>
+
+  <section>
+    <span class="eyebrow">PRD &sect;23</span>
+    <h2>Go-live checklist</h2>
+    <table class="checklist">
+      <tr><th>Item</th><th style="width:120px;">Status</th><th>Note</th></tr>
+      <tr><td class="item">All P0 requirements accepted</td><td><span class="chip blocked">Blocked</span></td><td class="note">Every P0 module shipped except the Timer (M4) — see Journey 4.</td></tr>
+      <tr><td class="item">CA has approved GST / tax logic</td><td><span class="chip blocked">External</span></td><td class="note">Outside this review's authority — needs your CA's sign-off.</td></tr>
+      <tr><td class="item">Lawyer has approved contract templates</td><td><span class="chip blocked">External</span></td><td class="note">Five templates are seeded and working mechanically; legal review is a founder/lawyer step.</td></tr>
+      <tr><td class="item">Two-step login, Super Admin &amp; Accounts</td><td><span class="chip blocked">Not done</span></td><td class="note">TOTP exists in the database (<span class="mono">set_totp_enabled</span>) but no real accounts exist to enable it on yet.</td></tr>
+      <tr><td class="item">Restore drill passed</td><td><span class="chip blocked">Partial</span></td><td class="note">M8 shipped a manual JSON backup <em>export</em> only — no restore/import path exists to drill against.</td></tr>
+      <tr><td class="item">SMS templates approved</td><td><span class="chip blocked">N/A yet</span></td><td class="note">No SMS provider is configured (<span class="mono">settings.email.provider = null</span> extends to SMS too) — nothing to approve until one exists.</td></tr>
+      <tr><td class="item">Real Rate Card, add-ons, discounts, studio profile</td><td><span class="chip blocked">Partial</span></td><td class="note">Rate card and add-ons contain real-looking pricing policy — please confirm current. Studio profile still has 5 placeholder fields (see finding above).</td></tr>
+      <tr><td class="item">Staff trained</td><td><span class="chip blocked">Not started</span></td><td class="note">Blocked on real accounts existing — one-pagers below are ready whenever that happens.</td></tr>
+      <tr><td class="item">Old booking method kept read-only, 30 days</td><td><span class="chip blocked">Your call</span></td><td class="note">An operational decision for you to make and schedule, not something in the app.</td></tr>
+    </table>
+  </section>
+
+  <section>
+    <span class="eyebrow">Ready whenever accounts exist</span>
+    <h2>One-page staff references</h2>
+    <div class="cards">
+      <div class="card">
+        <div class="role">Front Desk</div>
+        <h3>Booking a client, start to confirmed</h3>
+        <ol>
+          <li>New enquiry? Add it under Leads — name, contact, source, what they want.</li>
+          <li>Ready to pencil in a date? Convert the lead — this creates the client and an Enquiry booking in one step.</li>
+          <li>Pick the set(s), shoot type, call time and end time. The system refuses anything that overlaps another booking or sits inside the 60-minute reset gap — if it's refused, the slot is genuinely taken.</li>
+          <li>Move Enquiry &rarr; Tentative once dates are likely. A Tentative hold auto-expires after 48 hours if nobody confirms it.</li>
+          <li>Confirming a booking needs a Studio Manager or Super Admin — hand it off at that point.</li>
+          <li>Any booking with an unsigned contract or a missing permit within 24&ndash;48 hours of the shoot raises a bell alert to the founders automatically — you don't need to chase it yourself.</li>
+        </ol>
+      </div>
+      <div class="card">
+        <div class="role">Accounts</div>
+        <h3>Invoices, payments, cancellations</h3>
+        <ol>
+          <li>Draft the advance invoice from a Confirmed booking. A founder approves and numbers it — you cannot number your own draft.</li>
+          <li>Record the payment against the issued invoice: amount, date, mode. Cash payments near &#8377;2,00,000 per client per day require a Super Admin override — that's the Income-tax Act limit, not a glitch.</li>
+          <li>After the shoot, the final invoice nets the advance off automatically — check the figure before recording the settling payment, and enter TDS separately if the client deducted it.</li>
+          <li>Cancelling a confirmed booking always needs a typed reason — the system will not accept a blank one. Issue a refund voucher referencing the original advance if money needs to go back.</li>
+          <li>A closed repair ticket's cost lands in your month's P&amp;L immediately as "Unconfirmed" — review and confirm it when you get to it; it's never hidden from the total in the meantime.</li>
+          <li>Every export (CSV, backup) and the audit log are Super-Admin-and-Accounts-only — if a number looks wrong, the audit log shows exactly who changed what, when.</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>UndrCtrl Studios &middot; nwsfnjmthahspsezvhxf</span>
+    <span>M9 draft &middot; awaiting founder sign-off</span>
+  </footer>
+
+</div>

@@ -1,0 +1,26 @@
+# Decisions addendum v1.2 — founder answers of 17 Nov 2026
+
+These ten answers close the pre-coding question list raised after the Claude Design screens were completed.
+They extend (and in one case **override**) `DECISIONS.md` / PRD Section 24. Read this file together with
+`CLAUDE.md` before touching availability, booking, billing or permission code.
+
+| ID | Decision | Answer | Build consequence |
+| --- | --- | --- | --- |
+| D22 | Permission model scope | **Accepted the designed middle path**: four built-in profiles (Super Admin, Studio Manager, Front Desk, Accounts) + founder-created custom profiles; screen-level CRUD enforced by RLS; visibility switches only for a defined sensitive-field list (PAN, money amounts, approve actions, module visibility). Fixed four roles ship at M0; the profile editor ships later (M8). | Permission tables designed for profiles from day 1, but M0 seeds only the four built-ins |
+| D23 | **Per-set concurrent bookings — OVERRIDES the whole-studio exclusivity reading of BK-01** | Two sets can be booked to two different parties at the same time. A booking books one or more sets; each set independently refuses overlaps. If one shoot needs the whole studio, the founders manually block the remaining sets (a one-click "Block remaining sets" convenience exists in the wizard). | Availability = per-set exclusion constraint (`booking_sets`), not per-studio. Calendar day view = one lane per set. Multiple Live Shoot timers can run concurrently. The 60-minute reset gap applies per set |
+| D24 | Document storage | Supabase Storage (not Google Drive). Invoices are stored as **structured JSON snapshots** (the frozen document data) and the PDF is rendered on demand; any cached/issued PDF is compressed (subset fonts, no images beyond the logo, gzip at rest). This is the "memory-efficient reversible format": JSON → PDF is always reproducible byte-stably from the frozen snapshot + frozen template version. | `documents` table holds the immutable JSON; `storage` bucket holds compressed issued PDFs; manual export (D16) still covers off-site copies |
+| D25 | Infrastructure accounts | New GitHub repo and new Supabase project under the accounts connected to the founders' Claude account. Email: **no provider chosen yet** — the Configuration screen holds provider, from-address, OAuth ID / API key fields to be filled later; the app treats email as unconfigured-but-pluggable until then. | Adapter interface for mail; configuration stored in `settings`, secrets in Supabase secrets, never in the repo |
+| D26 | D15 studio reals (legal name, GSTIN, PAN, bank, signatory, logo) | All entered later on a Settings section called **"Configuration"** — placeholders until then; billing (M5) blocks issuing documents while placeholders remain. | Validation: Approve-and-send refuses while Configuration holds placeholder values |
+| D27 | Invoice numbering start | Each series continues the existing **paper** series: Configuration has an editable "series starts at" number per document type (used once, before the first document of that series is issued). No historical data import at launch. | `document_series` table: prefix, FY, next_number, editable start until first issue |
+| D28 | Golden test table / CA | No CA engaged yet. Best-guess golden table drafted in `GOLDEN-TESTS.md` from the PRD's worked examples (overtime ₹7,080 case, GST split, lakh rounding); every row is marked "awaiting CA confirmation" and the file is the single place the CA signs off later. | Tests are written against `GOLDEN-TESTS.md` now; CA review updates the table, not the code |
+| D29 | Discount line on the client PDF | **Configurable**: a default in Configuration plus a per-booking override ("Show discount on invoice PDF: yes/no") since some clients should see it and others should not. | Flag on booking, snapshotted onto the document JSON at issue time |
+| D30 | SMS / client notification emails | Still bell + email only (D17 stands). Provisions kept: notification events table + channel adapters; the exact client-facing email list (NT-08) to be added later in Configuration. | Nothing blocks M0–M4; NT-08 list is a Configuration field |
+| D31 | Permits & no-show | Default permit-type list stays configurable in Settings (no fixed default beyond the PRD five, editable). **"Mark no-show" disappears the moment a shoot's timer starts** (closes the open item in DECISIONS-v1.1). | Timer state machine: no-show action gated on `timer_started_at IS NULL` |
+
+## What D23 changes, concretely
+
+1. `bookings` no longer carries the exclusion constraint; `booking_sets` (booking × set × time range incl. the per-set reset buffer) does, via a GiST exclusion per set.
+2. Calendar Day view renders one lane per bookable set (6 sets + the Multiple Backdrop Movable Wall, which books like a set per the founders' earlier answer). Week/Month views tag events with their sets.
+3. The booking wizard's availability check reports per selected set, and offers "Block remaining sets for this slot" (creates founder-blocks on the other sets).
+4. More than one Live Shoot timer can run at once; the Live Shoot screen gets a running-shoots switcher (design follow-up noted on the canvas).
+5. The Home "Timers running" KPI, overtime alerts and the overrun-into-next-booking alert all become per-set.
